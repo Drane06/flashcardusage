@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards : IA et Pédagogie</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    // Nouvelle palette, plus vive et contrastée
+                    colors: {
+                        'primary-dark': '#4338CA', // Indigo-700 pour les accents
+                        'primary-medium': '#6366F1', // Indigo-500 pour les boutons
+                        'primary-light': '#E0E7FF', // Indigo-100 pour les fonds clairs
+                        'text-dark': '#1F2937', // Gris-800
+                        'bg-page': '#F9FAFB', // Gris-50 pour un fond doux
+                        'correction-bg': '#ECFDF5', // Vert très clair (Emerald-50) pour les corrections
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        '3xl': '0 35px 60px -15px rgba(0, 0, 0, 0.2)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Styles personnalisés pour l'effet de flip de la carte -->
+    <style>
+        .flashcard {
+            /* 1. Établit la perspective pour l'effet 3D */
+            perspective: 1000px; 
+            position: relative; 
+            z-index: 1; 
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 520px; 
+            
+            /* 2. Transition et style 3D */
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            /* Ajout des préfixes pour maximiser la compatibilité */
+            -webkit-transform-style: preserve-3d; 
+            
+            cursor: pointer;
+            transform-origin: center center;
+        }
+
+        /* CLASSE CLÉ : Déclenche la rotation de 180 degrés */
+        .flashcard.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            
+            /* 3. Cache la face arrière lors du retournement */
+            backface-visibility: hidden; 
+            -webkit-backface-visibility: hidden; 
+            
+            box-sizing: border-box;
+            overflow-y: auto; /* Permet le défilement si le contenu est trop long */
+            padding: 1.5rem; 
+            top: 0;
+            left: 0;
+            border-radius: 1rem; 
+        }
+
+        .card-front {
+             background-color: white; 
+             border-left: 6px solid #6366F1; /* Barre verticale d'accentuation */
+        }
+
+        .card-back {
+            /* 4. Position initiale de la face arrière (déjà tournée) */
+            transform: rotateY(180deg);
+            background-color: var(--tw-colors-correction-bg, #ECFDF5);
+            border: 2px solid var(--tw-colors-primary-medium, #6366F1);
+        }
+
+        /* Style pour les listes dans les cartes */
+        .card-content ul {
+            list-style-type: '👉 '; 
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-content li {
+            margin-bottom: 0.5rem;
+        }
+
+    </style>
+</head>
+<body class="bg-bg-page font-sans text-text-dark min-h-screen flex flex-col p-4 sm:p-8">
+
+    <div class="max-w-7xl mx-auto w-full flex-grow">
+        <header class="mb-12">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-primary-dark mb-4 text-center tracking-tight">
+                Flashcards : L'IA dans vos pratiques pédagogiques
+            </h1>
+            <p class="text-center text-xl text-gray-600 max-w-3xl mx-auto">
+                Testez vos réflexes éthiques et pédagogiques face aux situations d'intégration de l'intelligence artificielle en classe.
+            </p>
+        </header>
+
+        <!-- Conteneur des Flashcards (Responsive Grid) -->
+        <div class="flashcards-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+
+            <!-- Carte 1 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">1. Lettre de motivation générée par IA</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous demandez à ChatGPT de rédiger une lettre de motivation pour un élève, et vous la copiez telle quelle.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Inappropriée</h3>
+                            <p class="mb-3"><strong>Impact sur l'apprentissage :</strong> Cela prive l'élève d'un apprentissage fondamental en <strong>rédaction</strong>, en <strong>esprit critique</strong> et en <strong>autonomie</strong>. L'objectif n'est pas seulement le résultat (la lettre) mais le processus d'élaboration et la réflexion personnelle.</p>
+                            <p class="font-bold text-text-dark mt-4">Bonnes pratiques :</p>
+                            <ul>
+                                <li>L'IA peut servir de point de départ (générer des idées, une première ébauche).</li>
+                                <li>L'élève doit analyser, critiquer, reformuler et personnaliser le texte.</li>
+                                <li>Demander à l'élève de comparer la version IA à la sienne et d'expliquer les différences.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 2 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">2. Podcast de révision avec voix IA</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous créez un podcast de révision avec un texte généré par IA, lu par une voix artificielle, et vous le diffusez sur l'ENT.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Acceptable</h3>
+                            <p class="mb-3"><strong>Accessibilité :</strong> Oui, très bénéfique pour les élèves à besoins spécifiques (troubles de l'apprentissage, déficience visuelle), les apprenants auditifs, ou ceux qui ont besoin de révisions nomades.</p>
+                            <p class="font-bold text-text-dark mt-4">Points de vigilance :</p>
+                            <ul>
+                                <li>Vérifier la <strong>fiabilité et l'exactitude</strong> du contenu généré.</li>
+                                <li>Considérer les droits d'auteur si le texte de base n'est pas le vôtre.</li>
+                                <li>S'assurer de la qualité de la voix artificielle et respecter le RGPD de l'ENT.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 3 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">3. Résumé d'article avec Perplexity</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous utilisez Perplexity pour résumer un article de presse et vous intégrez le résumé dans une fiche pédagogique.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Acceptable/Bonne (si sources citées)</h3>
+                            <p class="font-bold text-text-dark mb-3">Vérification & Éthique :</p>
+                            <ul>
+                                <li>Relire le résumé et le comparer avec l'article original.</li>
+                                <li><strong>Citer les sources :</strong> C'est essentiel. Indiquer la source originale permet aux élèves de vérifier l'information et de développer leur esprit critique.</li>
+                                <li>Utiliser les sources fournies par Perplexity pour double-vérifier l'information.</li>
+                            </ul>
+                            <p class="mt-4">L'outil est performant pour la synthèse, mais l'acte pédagogique (vérification et citation) est crucial pour transformer l'acceptabilité en bonne pratique.</p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 4 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">4. Synthèse scientifique générée par IA</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous demandez à une IA de rédiger une synthèse sur le cycle du carbone pour vos élèves de Première. Le texte est clair, bien structuré, mais sans sources.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Inappropriée</h3>
+                            <p class="mb-3"><strong>Prudence nécessaire :</strong> L'absence de sources et le risque d'<strong>"hallucination"</strong> (informations fausses ou inventées) rendent cette pratique inappropriée, surtout dans un contexte scientifique ou factuel.</p>
+                            <p class="font-bold text-text-dark mt-4">Réflexes de vérification :</p>
+                            <ul>
+                                <li>Vérifier les faits clés avec des sources fiables (manuels, revues scientifiques).</li>
+                                <li>Toujours comparer le texte généré à au moins une autre source.</li>
+                                <li>Ne jamais utiliser un contenu sans avoir validé sa justesse factuelle.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 5 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">5. Sujet de dissertation stéréotypé</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous demandez à ChatGPT de générer un sujet de dissertation, mais l'une des consignes paraît stéréotypée (ex: "La femme au foyer face à son destin").</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Acceptable/Bonne (si discutée)</h3>
+                            <p class="mb-3"><strong>Importance de parler des biais :</strong> Les IA reflètent les biais humains (stéréotypes de genre, raciaux, sociaux) présents dans leurs données d'entraînement. Utiliser cette erreur comme <strong>levier pédagogique</strong> est une bonne pratique.</p>
+                            <p class="font-bold text-text-dark mt-4">Levier pédagogique :</p>
+                            <p>Demandez aux élèves d'identifier le stéréotype, d'expliquer pourquoi c'en est un, et de proposer des reformulations. C'est une occasion d'apprendre sur l'IA, l'éthique et de développer l'<strong>esprit critique</strong>.</p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 6 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">6. Diaporama généré avec Gamma</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous utilisez Gamma pour générer un diaporama que vous projetez en classe sans modification.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Inappropriée</h3>
+                            <p class="mb-3"><strong>Déficit de personnalisation et de contrôle :</strong> Ne pas modifier le contenu revient à projeter une <strong>boîte noire</strong>. Le gain de temps est annulé par les risques d'erreurs, de manque de cohérence pédagogique avec votre propre progression, et de problèmes de droits d'auteur pour les illustrations.</p>
+                            <p class="font-bold text-text-dark mt-4">Points de vigilance :</p>
+                            <ul>
+                                <li>Exactitude factuelle et cohérence pédagogique.</li>
+                                <li>Vérification de la qualité des illustrations (pertinence, droits d'auteur).</li>
+                                <li>Adaptation au niveau réel de vos élèves.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 7 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">7. Dialogue en anglais écrit par IA</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous proposez à vos élèves d'utiliser ChatGPT pour rédiger un dialogue en anglais, et certains copient la réponse sans la comprendre.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Inappropriée</h3>
+                            <p class="mb-3"><strong>Détournement pédagogique :</strong> L'intention de la tâche est l'apprentissage de la langue, pas la simple production d'un texte. Le résultat non compris par l'élève est un échec pédagogique. Le problème vient de la consigne ou du suivi.</p>
+                            <p class="font-bold text-text-dark mt-4">Encourager une utilisation réfléchie :</p>
+                            <ul>
+                                <li>Demander une version intermédiaire montrant l'utilisation de l'IA et les modifications manuelles.</li>
+                                <li>Développer des tâches où l'IA sert d'outil de <em>révision</em> ou de <em>génération d'idées</em>, non de <em>substitut</em>.</li>
+                                <li><strong>Expliquer et reformuler :</strong> Vérifier la compréhension du texte généré.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 8 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">8. Grille d'évaluation avec ChatGPT</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous concevez une grille d'évaluation avec ChatGPT et la partagez dans un dossier commun avec vos collègues, sans mentionner l'outil.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Acceptable/Bonne (si transparente)</h3>
+                            <p class="mb-3"><strong>Transparence :</strong> C'est une marque de transparence et une bonne pratique de mentionner l'aide de l'IA à ses collègues. Cela ouvre le dialogue sur l'outil et permet de gérer les attentes (ex: les formulations peuvent être génériques et nécessiter une personnalisation).</p>
+                            <p class="font-bold text-text-dark mt-4">Partage de bonnes pratiques :</p>
+                            <p>L'utilisation de l'IA pour des tâches administratives est un gain de temps, mais l'acte de partager sans mentionner la source est une occasion manquée de mutualiser et d'aider vos collègues à utiliser l'IA à leur tour.</p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 9 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">9. Logo de projet généré par IA</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous demandez à une IA de générer un logo pour un projet de classe. Le résultat est convaincant, mais vous ignorez si vous avez le droit de l'utiliser.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Inappropriée</h3>
+                            <p class="mb-3"><strong>Droits d'auteur :</strong> La législation est floue. Les créations issues d'IA ne sont pas automatiquement libres de droits. <strong>L'ignorance n'est pas une protection</strong> dans ce domaine, surtout pour un usage public.</p>
+                            <p class="font-bold text-text-dark mt-4">S'assurer de la légalité :</p>
+                            <ul>
+                                <li>Consulter les <strong>CGU</strong> de l'outil d'IA générative utilisé.</li>
+                                <li>Privilégier les outils garantissant explicitement une utilisation libre de droits.</li>
+                                <li>Pour un usage public, utiliser des banques d'images libres de droits.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 10 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">10. Progression annuelle créée avec l'IA</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous générez une progression annuelle avec l'IA, que vous adaptez légèrement, puis vous l'utilisez en classe.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Acceptable (si personnalisée)</h3>
+                            <p class="mb-3"><strong>Aide à la structure :</strong> L'IA est un excellent point de départ et fait gagner du temps sur la première ébauche, suggérant des thèmes et des ordres d'étude logiques.</p>
+                            <p class="font-bold text-text-dark mt-4">Pour une Bonne Pratique (Personnalisation) :</p>
+                            <ul>
+                                <li>Adapter la progression aux <strong>besoins spécifiques</strong> de votre classe et de votre établissement.</li>
+                                <li>Intégrer vos propres activités, projets et évaluations phares.</li>
+                                <li>Ajuster le rythme et les ressources selon votre expérience.</li>
+                                <li>Ne pas se contenter d'une légère adaptation.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 11 -->
+            <div class="flashcard">
+                <div class="card-inner shadow-xl rounded-2xl hover:shadow-2xl transition-shadow duration-500">
+                    <div class="card-front bg-white rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-text-dark mb-4 border-b-2 border-gray-100 pb-2">11. Impacts environnementaux des IA</h2>
+                            <p class="mb-3 text-lg"><strong>Situation :</strong> Vous utilisez régulièrement des IA génératives pour préparer vos cours, créer du matériel pédagogique ou pour des tâches administratives.</p>
+                            <p class="mt-4 p-3 bg-primary-light rounded-lg text-primary-dark font-bold border border-primary-medium">
+                                💡 Analysez : Est-ce une bonne pratique, acceptable ou inappropriée ?
+                            </p>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-primary-medium hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition-colors shadow-md hover:shadow-lg">
+                            Voir la correction
+                        </button>
+                    </div>
+                    <div class="card-back rounded-2xl flex flex-col justify-between card-content">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-primary-dark mb-4 border-b-2 border-primary-medium pb-2">Correction : Pratique Acceptable (si responsable)</h3>
+                            <p class="mb-3"><strong>Responsabilité numérique :</strong> Utiliser l'IA est acceptable, mais cela doit être fait en conscience de son coût énergétique (entraînement des modèles, inférence, consommation d'eau des centres de données).</p>
+                            <p class="font-bold text-text-dark mt-4">Sensibilisation et pratiques responsables :</p>
+                            <ul>
+                                <li>Intégrer la discussion sur l'empreinte carbone du numérique dans les cours.</li>
+                                <li>Encourager une utilisation réfléchie et <strong>non excessive</strong> des IA.</li>
+                                <li>Privilégier la qualité des prompts pour réduire le nombre de générations.</li>
+                            </ul>
+                        </div>
+                        <button class="flip-btn mt-6 w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition-colors shadow-md">
+                            Retour à la question
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Pied de page -->
+        <footer class="mt-12 py-4 text-center text-sm text-gray-500 border-t border-gray-300">
+            © 2025 Activité pédagogique - IA et éthique éducative. Design revu par Gemini.
+        </footer>
+    </div>
+
+    <!-- Script JavaScript pour le basculement de la carte -->
+    <script>
+        // Le JS applique la classe 'flipped' au conteneur '.flashcard'.
+        // Le CSS fait pivoter l'élément '.card-inner' lorsque le parent '.flashcard' a la classe 'flipped'.
+
+        // Gestion du clic sur la zone de la carte
+        document.querySelectorAll('.flashcard').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const clickedElement = e.target;
+                // Vérifie si l'élément cliqué ou un de ses ancêtres est un bouton (pour ne pas interférer avec le bouton)
+                const isButton = clickedElement.tagName === 'BUTTON' || clickedElement.closest('.flip-btn');
+
+                if (!isButton) {
+                    card.classList.toggle('flipped');
+                }
+            });
+        });
+
+        // Gestion du clic sur les boutons "Voir la correction" / "Retour à la question"
+        document.querySelectorAll('.flip-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Empêche l'événement de remonter au conteneur de la carte
+                const card = e.target.closest('.flashcard');
+                card.classList.toggle('flipped');
+            });
+        });
+    </script>
+
+</body>
+</html>
